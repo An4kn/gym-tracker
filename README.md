@@ -26,11 +26,13 @@ Działa w przeglądarce bez instalowania aplikacji ze sklepu i bez abonamentów.
 ```text
 gym-tracker/
 ├── apps-script/
-│   ├── Kod.gs                # Backend Apps Script (odczyt planu, zapis i cofanie serii)
-│   └── Index.html            # Frontend mobilny (HTML/CSS/JS)
+│   ├── Kod.gs                         # Backend Apps Script (odczyt planu, zapis i cofanie serii)
+│   └── Index.html                     # Frontend mobilny (HTML/CSS/JS)
+├── template/
+│   └── gym-tracker-template.xlsx      # Gotowy szablon arkusza (4 zakładki, formuły, wykresy)
 ├── docs/
-│   ├── app-screenshot.png    # Zrzut ekranu aplikacji mobilnej
-│   └── sheets-screenshot.png # Zrzut ekranu arkusza Google Sheets
+│   ├── app-screenshot.png             # Zrzut ekranu aplikacji mobilnej
+│   └── sheets-screenshot.png          # Zrzut ekranu arkusza Google Sheets
 ├── .gitignore
 └── README.md
 ```
@@ -58,7 +60,15 @@ J1: =VSTACK("Szac. 1RM (kg)"; ARRAYFORMULA(IF((F2:F="")+(G2:G="")+(F2:F=0); ""; 
 ## Instalacja i wdrożenie
 
 ### 1. Utwórz arkusz Google Sheets
-Utwórz nowy arkusz na [sheets.google.com](https://sheets.google.com/) i dodaj zakładki `Plan`, `Dziennik`, `Podgląd`, `Postęp` z nagłówkami opisanymi powyżej. W `Plan` wpisz swoje ćwiczenia (np. pod `Dzień I` i `Dzień II`).
+
+**Opcja A — szybki start z gotowego szablonu `.xlsx` (zalecane):**
+1. Pobierz plik [`template/gym-tracker-template.xlsx`](template/gym-tracker-template.xlsx) z tego repozytorium.
+2. Wgraj go na [Google Drive](https://drive.google.com/) i otwórz w Arkuszach Google.
+3. W górnym menu kliknij **Plik → Zapisz jako Arkusze Google** — dostaniesz gotowy arkusz ze wszystkimi 4 zakładkami (`Plan`, `Dziennik`, `Podgląd`, `Postęp`), przykładowym planem, listami rozwijanymi, formułami i wykresami.
+4. Dostosuj ćwiczenia w zakładce `Plan` pod siebie.
+
+**Opcja B — ręcznie od zera:**
+Utwórz nowy arkusz na [sheets.google.com](https://sheets.google.com/) i dodaj zakładki `Plan`, `Dziennik`, `Podgląd`, `Postęp` z nagłówkami oraz formułami opisanymi powyżej. W `Plan` wpisz swoje ćwiczenia (np. pod `Dzień I` i `Dzień II`).
 
 ### 2. Dodaj kod w Google Apps Script
 1. W arkuszu otwórz **Rozszerzenia → Apps Script** (najwygodniej na komputerze).
