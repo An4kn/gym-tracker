@@ -1,90 +1,95 @@
+*Wersja polska: [README.pl.md](README.pl.md)*
+
 # Gym Tracker
 
-Prywatny dziennik treningowy na telefon oparty o **Google Sheets** (baza danych w chmurze) oraz **Google Apps Script** (mobilny interfejs z dużymi przyciskami).
+A lightweight, personal mobile workout tracker built on **Google Sheets** (as a free cloud database) and **Google Apps Script** (as a thumb-friendly web UI).
 
-Działa w przeglądarce bez instalowania aplikacji ze sklepu i bez abonamentów. Plan treningowy (np. FBW, Góra/Dół, PPL) definiuje się w zakładce `Plan` — jego zmiana w przyszłości aktualizuje aplikację automatycznie bez utraty historii z `Dziennika`.
+Runs directly in a mobile browser with no App Store installs and no subscriptions. Your workout split (e.g. Full Body, Upper/Lower, PPL) lives in the `Plan` tab — updating your exercises later automatically updates the mobile UI without losing any historical logs in `Dziennik`.
 
-## Podgląd
+> Note: The mobile UI labels and Google Sheets tab names (`Plan`, `Dziennik`, `Podgląd`, `Postęp`) are currently in Polish, and can be easily translated in `apps-script/Index.html` and `apps-script/Kod.gs`.
 
-### Aplikacja mobilna
-<img src="docs/app-screenshot.png" alt="Gym Tracker - widok mobilny" width="320" />
+## Preview
 
-### Arkusz Google Sheets (`Dziennik`)
-![Gym Tracker - widok Google Sheets](docs/sheets-screenshot.png)
+### Mobile App
+<img src="docs/app-screenshot.png" alt="Gym Tracker - mobile view" width="320" />
 
-## Funkcje
+### Google Sheets (`Dziennik` tab)
+![Gym Tracker - Google Sheets view](docs/sheets-screenshot.png)
 
-- Odczyt aktualnego planu treningowego na żywo z zakładki `Plan`
-- Automatyczne podpowiadanie ciężaru i powtórzeń z poprzedniego treningu
-- Przyciski `− / +` pod obsługę kciukiem oraz możliwość ręcznego wpisania dowolnej liczby kg
-- Opcjonalne pole `RIR` (zapas powtórzeń) oraz cofanie ostatnio zapisanej serii
-- Opcjonalny stoper przerwy (`60s` / `90s` / `2m`)
-- Automatyczne liczenie tonażu oraz szacowanego `1RM` (wzór Epleya) w arkuszu
+## Features
 
-## Struktura projektu
+- Loads your current workout plan dynamically from the `Plan` tab
+- Auto-fills weight and reps from your previous session
+- Large `− / +` thumb steppers plus direct numeric input for custom weights
+- Optional `RIR` (Reps in Reserve) selector and one-tap undo for the last logged set
+- Optional rest timer (`60s` / `90s` / `2m` presets)
+- Automatic volume (tonnage) and estimated `1RM` (Epley formula) calculation in Sheets
+
+## Project Structure
 
 ```text
 gym-tracker/
 ├── apps-script/
-│   ├── Kod.gs                         # Backend Apps Script (odczyt planu, zapis i cofanie serii)
-│   └── Index.html                     # Frontend mobilny (HTML/CSS/JS)
+│   ├── Kod.gs                         # Apps Script backend (plan loader, set logging & undo)
+│   └── Index.html                     # Mobile frontend (HTML/CSS/JS)
 ├── template/
-│   └── gym-tracker-template.xlsx      # Gotowy szablon arkusza (4 zakładki, formuły, wykresy)
+│   └── gym-tracker-template.xlsx      # Ready-to-import spreadsheet template (4 tabs, formulas, charts)
 ├── docs/
-│   ├── app-screenshot.png             # Zrzut ekranu aplikacji mobilnej
-│   └── sheets-screenshot.png          # Zrzut ekranu arkusza Google Sheets
+│   ├── app-screenshot.png             # Mobile UI screenshot
+│   └── sheets-screenshot.png          # Google Sheets view screenshot
 ├── .gitignore
-└── README.md
+├── README.md                          # Documentation (EN)
+└── README.pl.md                       # Documentation (PL)
 ```
 
-## Struktura arkusza Google Sheets
+## Google Sheets Structure
 
-Arkusz korzysta z 4 zakładek:
+The spreadsheet uses 4 tabs:
 
-1. **`Plan`** — aktualny plan treningowy (źródło danych dla aplikacji):
+1. **`Plan`** — your active workout plan (source of truth for the mobile app):
    `Dzień` | `Lp.` | `Ćwiczenie` | `Serie (cel)` | `Powtórzenia (cel)` | `Skok (kg)`
-2. **`Dziennik`** — baza wszystkich zapisanych serii:
+2. **`Dziennik`** — append-only log of all completed sets:
    `Data` | `Godzina` | `Dzień` | `Ćwiczenie` | `Seria` | `Ciężar (kg)` | `Powtórzenia` | `RIR` | `Tonaż (kg)` | `Szac. 1RM (kg)`
-3. **`Podgląd`** — tabela z ostatnią datą, ostatnim wynikiem i rekordem ciężaru dla każdego ćwiczenia z `Plan`.
-4. **`Postęp`** — statystyki ogólne, zestawienie rekordów oraz wykres postępu dla wybranego ćwiczenia.
+3. **`Podgląd`** — summary view showing the latest workout date, last set, and personal record per exercise.
+4. **`Postęp`** — overall stats, PR table, and progression charts for any selected exercise.
 
-### Formuły automatyczne w `Dziennik` (locale `pl_PL`)
+### Auto-calculated Columns in `Dziennik`
 
-Wklejone w wierszu nagłówkowym (`I1` i `J1`), dzięki czemu nowe wiersze dopisywane z aplikacji liczą się same:
+Placed in the header row (`I1` and `J1`) so newly appended rows calculate automatically *(semicolon syntax for `pl_PL` locale; replace `;` with `,` for `en_US`)*:
 
 ```text
 I1: =VSTACK("Tonaż (kg)"; ARRAYFORMULA(IF(G2:G=""; ""; IF(F2:F=""; 0; F2:F*G2:G))))
 J1: =VSTACK("Szac. 1RM (kg)"; ARRAYFORMULA(IF((F2:F="")+(G2:G="")+(F2:F=0); ""; ROUND(F2:F*(1+G2:G/30); 1))))
 ```
 
-## Instalacja i wdrożenie
+## Setup & Deployment
 
-### 1. Utwórz arkusz Google Sheets
+### 1. Create the Google Sheet
 
-**Opcja A — szybki start z gotowego szablonu `.xlsx` (zalecane):**
-1. Pobierz plik [`template/gym-tracker-template.xlsx`](template/gym-tracker-template.xlsx) z tego repozytorium.
-2. Wgraj go na [Google Drive](https://drive.google.com/) i otwórz w Arkuszach Google.
-3. W górnym menu kliknij **Plik → Zapisz jako Arkusze Google** — dostaniesz gotowy arkusz ze wszystkimi 4 zakładkami (`Plan`, `Dziennik`, `Podgląd`, `Postęp`), przykładowym planem, listami rozwijanymi, formułami i wykresami.
-4. Dostosuj ćwiczenia w zakładce `Plan` pod siebie.
+**Option A — quick start from the `.xlsx` template (recommended):**
+1. Download [`template/gym-tracker-template.xlsx`](template/gym-tracker-template.xlsx) from this repository.
+2. Upload it to [Google Drive](https://drive.google.com/) and open it with Google Sheets.
+3. Click **File → Save as Google Sheets** — all 4 tabs (`Plan`, `Dziennik`, `Podgląd`, `Postęp`), sample exercises, dropdown validations, formulas, and charts are ready to go.
+4. Customize the exercises in the `Plan` tab to match your routine.
 
-**Opcja B — ręcznie od zera:**
-Utwórz nowy arkusz na [sheets.google.com](https://sheets.google.com/) i dodaj zakładki `Plan`, `Dziennik`, `Podgląd`, `Postęp` z nagłówkami oraz formułami opisanymi powyżej. W `Plan` wpisz swoje ćwiczenia (np. pod `Dzień I` i `Dzień II`).
+**Option B — create manually from scratch:**
+Create a new spreadsheet at [sheets.google.com](https://sheets.google.com/) and add the `Plan`, `Dziennik`, `Podgląd`, and `Postęp` tabs using the headers and formulas above.
 
-### 2. Dodaj kod w Google Apps Script
-1. W arkuszu otwórz **Rozszerzenia → Apps Script** (najwygodniej na komputerze).
-2. W pliku `Kod.gs` wklej zawartość [`apps-script/Kod.gs`](apps-script/Kod.gs).
-   *(Jeśli tworzysz skrypt bezpośrednio przez [script.google.com](https://script.google.com/) zamiast z wewnątrz arkusza, wpisz ID swojego arkusza w zmiennej `SPREADSHEET_ID`).*
-3. Kliknij **`+` → HTML**, nazwij nowy plik **`Index`** (bez `.html`) i wklej zawartość [`apps-script/Index.html`](apps-script/Index.html).
-4. Zapisz projekt (`Ctrl+S` / `Cmd+S`).
+### 2. Add the Apps Script Code
+1. Inside your Google Sheet, open **Extensions → Apps Script** (easiest on desktop).
+2. Paste the contents of [`apps-script/Kod.gs`](apps-script/Kod.gs) into `Code.gs` / `Kod.gs`.
+   *(If you create a standalone project at [script.google.com](https://script.google.com/) instead, set your spreadsheet ID in `SPREADSHEET_ID`.)*
+3. Click **`+` → HTML**, name the new file **`Index`** (without `.html`), and paste [`apps-script/Index.html`](apps-script/Index.html).
+4. Save the project (`Ctrl+S` / `Cmd+S`).
 
-### 3. Wdróż jako aplikację internetową
-1. Kliknij **Wdróż → Nowe wdrożenie**.
-2. Wybierz typ: **Aplikacja internetowa**.
-3. Ustaw **Wykonaj jako:** `Ja` oraz **Kto ma dostęp:** `Tylko ja` *(lub `Każdy`, jeśli w Safari na iOS pojawia się konflikt wielu kont Google)*.
-4. Kliknij **Wdróż**, przejdź jednorazową autoryzację i skopiuj wygenerowany link `/exec`.
+### 3. Deploy as a Web App
+1. Click **Deploy → New deployment**.
+2. Select type: **Web app**.
+3. Set **Execute as:** `Me` and **Who has access:** `Only myself` *(or `Anyone` if you run into multi-account cookie issues on iOS Safari)*.
+4. Click **Deploy**, complete the one-time Google authorization, and copy the generated `/exec` URL.
 
-### 4. Dodaj skrót na telefon
-- **iPhone (Safari / Chrome):** otwórz link → **Udostępnij** → **Do ekranu początkowego**.
-- **Android (Chrome):** otwórz link → menu `⋮` → **Dodaj do ekranu głównego**.
+### 4. Add to Home Screen
+- **iPhone (Safari / Chrome):** open the URL → **Share** → **Add to Home Screen**.
+- **Android (Chrome):** open the URL → menu `⋮` → **Add to Home screen**.
 
-> Uwaga dla iOS: jeśli w Safari pojawia się komunikat *„Nie udało się otworzyć pliku”* przy kilku zalogowanych kontach Google, otwórz link w Chrome na iPhonie i dodaj skrót stamtąd.
+> iOS note: if Safari shows *"Sorry, unable to open the file at this time"* when multiple Google accounts are signed in, open the link in Chrome on iOS and add the home screen shortcut from there.
